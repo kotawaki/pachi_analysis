@@ -165,14 +165,31 @@ body{background:#0d1117;color:#c9d1d9;font-family:'Segoe UI',Meiryo,sans-serif;f
 .sub-tab.provisional{color:#7ee787;border-color:#56d364;background:#153b23;box-shadow:inset 0 0 0 1px #56d36455}
 .sub-tab.fib-blue.active{color:#fff;background:#1f6feb}.sub-tab.fib-yellow.active{color:#161b22;background:#ffd33d}.sub-tab.fib-red.active{color:#fff;background:#da3633}.sub-tab.fib-green.active{color:#fff;background:#238636}
 .sub-tab.provisional.active{color:#0d1117;background:#7ee787;border-color:#7ee787}
+.sub-tab.latest-signal{background:#3a2a10;border-color:#d29922;color:#ffda85}
+.sub-tab.latest-signal:hover{border-color:#ffd166;color:#ffe6ab}
+.sub-tab.latest-signal.active{background:#ffd166;border-color:#ffd166;color:#1f1600}
 #analysis-controls{display:flex;gap:16px;align-items:center;background:#0d1117;border-bottom:1px solid #30363d;padding:7px 10px;flex-shrink:0;min-height:36px}
 .analysis-toggle{display:flex;align-items:center;gap:7px;cursor:pointer;white-space:nowrap;font-size:12px;color:#c9d1d9}
 .analysis-toggle input{margin:0;width:15px;height:15px}
 #fourier-controls{display:flex;gap:7px 14px;align-items:center;flex-wrap:wrap;background:#161b22;border-bottom:1px solid #30363d;padding:6px 10px;flex-shrink:0;min-height:34px}
 .fourier-toggle{display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;font-size:11px;color:#c9d1d9}
 .fourier-toggle input{margin:0}.fourier-swatch{width:17px;height:3px;display:inline-block}.fourier-empty{color:#6e7681;font-size:11px}
-#main{display:flex;flex:1;min-height:0}
-#chart-container{flex:1;min-width:0;position:relative}
+#main{display:flex;flex:1;min-height:0;overflow-y:auto}
+#chart-stack{flex:1;min-width:0}
+#chart-container{height:56vh;min-height:340px;position:relative}
+.pattern-key{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:6px 10px;border-top:1px solid #30363d;background:#161b22;font-size:11px}
+.pattern-key label{display:inline-flex;align-items:center;gap:6px}
+.pattern-key input{margin:0}
+.pattern-key details{color:#8b949e}
+.pattern-key summary{cursor:pointer}
+.indicator{border-top:1px solid #30363d}
+.indicator-heading{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;padding:6px 10px;background:#161b22;font-size:11px}
+.indicator-heading h2{font-size:12px;color:#c9d1d9}
+.indicator-legend{display:flex;flex-wrap:wrap;gap:4px 12px}
+.indicator-plot{height:150px;position:relative}
+.shared-date-line,.shared-date-label{position:absolute;z-index:9;pointer-events:none}
+.shared-date-line{top:0;width:0;border-left:1px dashed #d0d7ded9}
+.shared-date-label{bottom:0;padding:3px 6px;border-radius:3px;background:#414a56;color:#f0f6fc;font-size:11px;white-space:nowrap}
 .fib-line-label{position:absolute;z-index:8;pointer-events:none;transform:translateY(-50%);padding:2px 5px;border-radius:3px;background:#161b22e6;border:1px solid currentColor;font-size:10px;font-weight:700;white-space:nowrap;line-height:1.2}
 #info-panel{width:215px;background:#161b22;border-left:1px solid #30363d;padding:9px 11px;overflow-y:auto;flex-shrink:0;font-size:11px}
 .sec{margin-bottom:12px}
@@ -227,7 +244,31 @@ body{background:#0d1117;color:#c9d1d9;font-family:'Segoe UI',Meiryo,sans-serif;f
 </div>
 <div id="fourier-controls"></div>
 <div id="main">
-  <div id="chart-container"></div>
+  <div id="chart-stack">
+    <div id="chart-container"></div>
+    <div class="pattern-key">
+      <label><input type="checkbox" id="pattern-toggle" checked>条件シグナル・翌日結果</label>
+      <span id="pattern-9-low"></span>
+      <span id="pattern-9-zero"></span>
+      <span id="pattern-26-low"></span>
+      <span id="pattern-26-zero"></span>
+      <details>
+        <summary>判定条件</summary>
+        <p>MACDがシグナルより上の日に、RCI9とRCI26の−80・0上抜けをそれぞれ判定します。各条件は、直前の足が基準線以下、当日の足が基準線より上で成立します。</p>
+        <p>条件成立日の足の下にシグナルを表示します。翌暦日の足の上に陽線は〇、陰線は×、同値は＝を表示します。翌暦日のデータがない場合はシグナルだけを表示します。</p>
+        <p>表示は「翌日陽線率（翌日陽線件数／照合済み件数）」です。</p>
+        <p>☆はRCI26の検証候補です。−80上抜けは前日−90以上〜−85未満、当日−80超〜−75以下。0上抜けは前日−5以上〜0以下、当日0超〜+5以下です。</p>
+      </details>
+    </div>
+    <section class="indicator" aria-labelledby="macd-heading">
+      <div class="indicator-heading"><h2 id="macd-heading">MACD (12, 26, 9)</h2><div class="indicator-legend" id="macd-legend"></div></div>
+      <div class="indicator-plot" id="macd-plot"></div>
+    </section>
+    <section class="indicator" aria-labelledby="rci-heading">
+      <div class="indicator-heading"><h2 id="rci-heading">RCI (9, 26, 52)</h2><div class="indicator-legend" id="rci-legend"></div></div>
+      <div class="indicator-plot" id="rci-plot"></div>
+    </section>
+  </div>
   <div id="info-panel">
     <div class="sec">
       <div class="sec-title">Fibonacci</div>
@@ -247,6 +288,10 @@ body{background:#0d1117;color:#c9d1d9;font-family:'Segoe UI',Meiryo,sans-serif;f
 <script>
 const ALL_DATA    = __JSON_DATA__;
 const RANGES_INFO = __RANGES_JSON__;
+const latestChartDay = Object.values(ALL_DATA).reduce((latest, {aggregate}) => {
+  const last = aggregate.at(-1)?.time;
+  return last && last > latest ? last : latest;
+}, '');
 
 // =====================================================
 // MA (単純移動平均)
@@ -260,6 +305,179 @@ function calcMA(data, p) {
     if (i >= p-1) r.push({time: data[i].time, value: s/p});
   }
   return r;
+}
+
+function calcEMA(data, period, field) {
+  if (data.length < period) return [];
+  const alpha = 2 / (period + 1);
+  let value = data.slice(0, period).reduce((sum, row) => sum + row[field], 0) / period;
+  return data.slice(period - 1).map((row, index) => {
+    if (index) value += alpha * (row[field] - value);
+    return {time: row.time, value};
+  });
+}
+
+function calcMACD(data) {
+  const fast = calcEMA(data, 12, 'close');
+  const slow = calcEMA(data, 26, 'close');
+  const macd = slow.map((row, index) => ({time: row.time, value: fast[index + 14].value - row.value}));
+  const signal = calcEMA(macd, 9, 'value');
+  const histogram = signal.map((row, index) => {
+    const value = macd[index + 8].value - row.value;
+    return {time: row.time, value, color: value >= 0 ? '#26a69a' : '#ef5350'};
+  });
+  return {macd, signal, histogram};
+}
+
+function calcRCI(data, period) {
+  const result = [];
+  const mean = (period + 1) / 2;
+  const timeVariance = period * (period * period - 1) / 12;
+  for (let end = period - 1; end < data.length; end++) {
+    const ranked = data.slice(end - period + 1, end + 1)
+      .map((row, index) => ({price: row.close, timeRank: index + 1}))
+      .sort((a, b) => a.price - b.price);
+    let covariance = 0, priceVariance = 0;
+    for (let begin = 0; begin < period;) {
+      let next = begin + 1;
+      while (next < period && ranked[next].price === ranked[begin].price) next++;
+      // Tied closes share their average rank.
+      const priceRank = (begin + 1 + next) / 2 - mean;
+      for (let i = begin; i < next; i++) {
+        covariance += (ranked[i].timeRank - mean) * priceRank;
+        priceVariance += priceRank * priceRank;
+      }
+      begin = next;
+    }
+    const time = data[end].time;
+    result.push(priceVariance ? {
+      time, value: Math.max(-100, Math.min(100, 100 * covariance / Math.sqrt(timeVariance * priceVariance))),
+    } : {time});
+  }
+  return result;
+}
+
+const plotStyle = {
+  layout: {background: {color: '#0d1117'}, textColor: '#8b949e'},
+  grid: {vertLines: {color: '#1c2128'}, horzLines: {color: '#1c2128'}},
+  rightPriceScale: {borderColor: '#30363d', minimumWidth: 96},
+  timeScale: {borderColor: '#30363d', timeVisible: false, secondsVisible: false},
+  crosshair: {vertLine: {visible: false, labelVisible: false}},
+};
+
+function mountSharedDate(panes) {
+  let time;
+  const cursors = panes.map(({chart, plot}) => {
+    const line = document.createElement('div');
+    const label = document.createElement('div');
+    line.className = 'shared-date-line';
+    label.className = 'shared-date-label';
+    line.hidden = label.hidden = true;
+    plot.append(line, label);
+    return {chart, line, label};
+  });
+
+  function draw() {
+    for (const {chart, line, label} of cursors) {
+      const scale = chart.timeScale();
+      const x = time == null ? null : scale.timeToCoordinate(time);
+      const width = scale.width();
+      line.hidden = label.hidden = x == null || x < 0 || x >= width;
+      if (line.hidden) continue;
+      const date = typeof time === 'string' ? time :
+        typeof time === 'number' ? new Date(time * 1000).toISOString().slice(0, 10) :
+        [time.year, String(time.month).padStart(2, '0'), String(time.day).padStart(2, '0')].join('-');
+      line.style.left = x + 'px';
+      line.style.bottom = scale.height() + 'px';
+      label.textContent = date;
+      label.style.left = Math.max(0, Math.min(x - label.offsetWidth / 2, width - label.offsetWidth)) + 'px';
+    }
+  }
+  const move = event => {
+    time = event.point ? event.time : undefined;
+    draw();
+  };
+  panes.forEach(({chart}) => chart.subscribeCrosshairMove(move));
+  return {
+    draw,
+    dispose: () => {
+      panes.forEach(({chart}) => chart.unsubscribeCrosshairMove(move));
+      cursors.forEach(({line, label}) => { line.remove(); label.remove(); });
+    },
+  };
+}
+
+function mountIndicators(priceChart, pricePlot, data, indicators) {
+  const {macd, signal, histogram, rci9, rci26} = indicators;
+  const candles = data.map(({time}) => ({time}));
+  const panels = [
+    {id: 'macd', guides: [0], lines: [
+      ['差分', '#26a69a', histogram, true], ['MACD', '#58a6ff', macd], ['シグナル', '#ffab70', signal],
+    ]},
+    {id: 'rci', guides: [-80, 0, 80], lines: [
+      ['RCI9', '#58a6ff', rci9], ['RCI26', '#ffab70', rci26],
+      ['RCI52', '#d2a8ff', calcRCI(data, 52)],
+    ]},
+  ].map(({id, guides, lines}) => {
+    const plot = document.getElementById(id + '-plot');
+    const legend = document.getElementById(id + '-legend');
+    const chart = LightweightCharts.createChart(plot, {...plotStyle,
+      width: plot.clientWidth, height: plot.clientHeight, handleScroll: false, handleScale: false,
+    });
+    const calendar = chart.addLineSeries({lineVisible: false, lastValueVisible: false, priceLineVisible: false});
+    calendar.setData(candles);
+    const series = lines.map(([name, color, points, bars]) => {
+      const settings = {color, lastValueVisible: false, priceLineVisible: false,
+        priceFormat: {type: 'price', precision: 1, minMove: 0.1}};
+      if (id === 'rci') settings.autoscaleInfoProvider = () => ({priceRange: {minValue: -100, maxValue: 100}});
+      const line = bars ? chart.addHistogramSeries(settings) : chart.addLineSeries({...settings, lineWidth: 2});
+      line.setData(points);
+      const tag = document.createElement('span');
+      tag.style.color = color;
+      const value = points[points.length - 1]?.value;
+      tag.textContent = name + ' ' + (value == null ? '—' : value.toFixed(1));
+      legend.appendChild(tag);
+      return line;
+    });
+    guides.forEach(price => series[0].createPriceLine({price, color: '#6e7681', lineWidth: 1,
+      lineStyle: LightweightCharts.LineStyle.Dashed, axisLabelVisible: false}));
+    const observer = new ResizeObserver(() => {
+      chart.resize(plot.clientWidth, plot.clientHeight);
+      align();
+    });
+    observer.observe(plot);
+    return {chart, plot, calendar, observer};
+  });
+  const scale = priceChart.timeScale();
+  const cursor = mountSharedDate([{chart: priceChart, plot: pricePlot}, ...panels]);
+  let indicatorAxisWidth = plotStyle.rightPriceScale.minimumWidth;
+  function align() {
+    const axisWidth = priceChart.priceScale('right').width();
+    if (axisWidth && axisWidth !== indicatorAxisWidth) {
+      indicatorAxisWidth = axisWidth;
+      panels.forEach(({chart}) => chart.priceScale('right').applyOptions({minimumWidth: axisWidth}));
+    }
+    const range = scale.getVisibleLogicalRange();
+    if (range) panels.forEach(({chart}) => chart.timeScale().setVisibleLogicalRange(range));
+    cursor.draw();
+  }
+  scale.subscribeVisibleLogicalRangeChange(align);
+  align();
+  return {
+    calendar(extra) {
+      const dates = [...new Set([...candles, ...extra].map(row => row.time))].sort();
+      panels.forEach(({calendar}) => calendar.setData(dates.map(time => ({time}))));
+      align();
+    },
+    dispose() {
+      cursor.dispose();
+      scale.unsubscribeVisibleLogicalRangeChange(align);
+      panels.forEach(({chart, observer}) => {
+        observer.disconnect();
+        chart.remove();
+      });
+    },
+  };
 }
 
 // =====================================================
@@ -475,6 +693,79 @@ function addCalendarDays(isoDate, days) {
   return date.toISOString().slice(0,10);
 }
 
+const PATTERNS = [
+  {period: 9, threshold: -80, key: 'pattern-9-low', color: '#5eead4', shape: 'circle'},
+  {period: 9, threshold: 0, key: 'pattern-9-zero', color: '#fbbf24', shape: 'square'},
+  {period: 26, threshold: -80, key: 'pattern-26-low', color: '#93c5fd', shape: 'circle'},
+  {period: 26, threshold: 0, key: 'pattern-26-zero', color: '#f9a8d4', shape: 'square'},
+];
+
+const thresholdLabel = threshold => threshold < 0 ? '−' + -threshold : String(threshold);
+
+function updatePatternLegend(patterns) {
+  for (const {key, period, threshold, color, bullish, evaluated} of patterns) {
+    const item = document.getElementById(key);
+    item.style.color = color;
+    const rate = evaluated ? (100 * bullish / evaluated).toFixed(1) + '%' : '—';
+    const count = evaluated == null ? '' : `(${bullish}/${evaluated})`;
+    item.textContent = `RCI${period} ${thresholdLabel(threshold)} ${rate}${count}`;
+  }
+}
+
+function patternSignalLabel(rule, before, after, previousIsYesterday) {
+  const {period, threshold} = rule;
+  const label = period + ':' + threshold;
+  if (period !== 26 || !previousIsYesterday) return label;
+  const near = threshold === -80
+    ? before >= -90 && before < -85 && after > -80 && after <= -75
+    : before >= -5 && before <= 0 && after > 0 && after <= 5;
+  return near ? label + '☆' : label;
+}
+
+function patternMarkers(data, {macd, signal, rci9, rci26}) {
+  const values = rows => new Map(rows.map(({time, value}) => [time, value]));
+  const macdAt = values(macd), signalAt = values(signal);
+  const rci = {9: values(rci9), 26: values(rci26)};
+  const patterns = PATTERNS.map(rule => ({...rule, evaluated: 0, bullish: 0}));
+  const markers = [];
+  for (let i = 1; i < data.length; i++) {
+    const previous = data[i - 1].time;
+    const {time} = data[i];
+    const next = data[i + 1];
+    if (!(macdAt.get(time) > signalAt.get(time))) continue;
+    const hits = patterns.filter(rule => {
+      const line = rci[rule.period];
+      return line.get(previous) <= rule.threshold && line.get(time) > rule.threshold;
+    });
+    if (!hits.length) continue;
+    const previousIsYesterday = addCalendarDays(previous, 1) === time;
+    markers.push({time, position: 'belowBar', shape: 'circle', size: 0,
+      color: hits.length > 1 ? '#f0f6fc' : hits[0].color,
+      text: hits.map(rule => patternSignalLabel(rule, rci[rule.period].get(previous),
+        rci[rule.period].get(time), previousIsYesterday)).join(' / ')});
+
+    if (next?.time !== addCalendarDays(time, 1)) continue;
+    const delta = next.close - next.open;
+    hits.forEach(rule => {
+      rule.evaluated++;
+      if (delta > 0) rule.bullish++;
+    });
+    markers.push({time: next.time, position: 'aboveBar', shape: 'circle', size: 0,
+      color: delta > 0 ? '#56d364' : delta < 0 ? '#ff7b72' : '#8b949e',
+      text: delta > 0 ? '〇' : delta < 0 ? '×' : '＝'});
+  }
+  return {markers, patterns};
+}
+
+function latestMachineSignal(rows, latestDay) {
+  if (rows.at(-1)?.time !== latestDay) return '';
+  const lastWindows = rows.slice(-(1 + Math.max(...PATTERNS.map(rule => rule.period))));
+  const metrics = {
+    ...calcMACD(rows), rci9: calcRCI(lastWindows, 9), rci26: calcRCI(lastWindows, 26),
+  };
+  return patternMarkers(rows.slice(-2), metrics).markers[0]?.text ?? '';
+}
+
 function horizontalLineData(startTime, endTime, value) {
   const points=[];
   const start=new Date(`${startTime}T00:00:00Z`);
@@ -576,17 +867,22 @@ function updatePanel(data, ma5, ma20, ma75, partial) {
 // チャート描画
 // =====================================================
 let currentChart = null;
+let disposeCurrent = () => {};
 
 function renderChart(seriesData) {
   const container = document.getElementById('chart-container');
 
   if (currentChart) {
+    disposeCurrent();
     try { currentChart.remove(); } catch(e) {}
     currentChart = null;
   }
   container.innerHTML = '';
+  ['macd-legend', 'rci-legend'].forEach(id => document.getElementById(id).replaceChildren());
 
   if (!seriesData || seriesData.length === 0) {
+    updatePatternLegend(PATTERNS);
+    document.getElementById('pattern-toggle').onchange = null;
     document.getElementById('fourier-controls').innerHTML = '<span class="fourier-empty">Fourier: データなし</span>';
     container.innerHTML = '<div class="no-data"><span>📭 データなし</span><small style="color:#6e7681">このレンジはまだ取込済みCSVがありません</small></div>';
     ['ma5v','ma20v','ma75v','partial-fib-status','partial-fib-start','partial-fib-end'].forEach(id => {
@@ -600,22 +896,20 @@ function renderChart(seriesData) {
   }
 
   const chart = LightweightCharts.createChart(container, {
+    ...plotStyle,
     width:  container.clientWidth,
     height: container.clientHeight,
-    layout: {background:{color:'#0d1117'}, textColor:'#8b949e'},
-    grid:   {vertLines:{color:'#1c2128'}, horzLines:{color:'#1c2128'}},
-    crosshair: {mode: LightweightCharts.CrosshairMode.Normal},
-    rightPriceScale: {borderColor:'#30363d'},
-    timeScale: {borderColor:'#30363d', timeVisible:false, secondsVisible:false},
+    crosshair: {...plotStyle.crosshair, mode: LightweightCharts.CrosshairMode.Normal},
   });
   currentChart = chart;
 
-  new ResizeObserver(() => {
-    if (currentChart) currentChart.applyOptions({
+  const priceObserver = new ResizeObserver(() => {
+    if (currentChart === chart) chart.applyOptions({
       width:  container.clientWidth,
       height: container.clientHeight,
     });
-  }).observe(container);
+  });
+  priceObserver.observe(container);
 
   // ローソク足
   const candle = chart.addCandlestickSeries({
@@ -663,7 +957,13 @@ function renderChart(seriesData) {
   addLine(ma20, '#42a5f5', 1, 'MA20');
   addLine(ma75, '#ff7043', 2, 'MA75');
 
-  candle.setMarkers([]);
+  const metrics = {...calcMACD(seriesData), rci9: calcRCI(seriesData, 9), rci26: calcRCI(seriesData, 26)};
+  const {markers, patterns} = patternMarkers(seriesData, metrics);
+  updatePatternLegend(patterns);
+  const patternToggle = document.getElementById('pattern-toggle');
+  const showMarkers = () => candle.setMarkers(patternToggle.checked ? markers : []);
+  patternToggle.onchange = showMarkers;
+  showMarkers();
 
   const fibColors=['#d2a8ff','#bc8cff','#a371f7','#8957e5','#6e40c9','#553098','#d2a8ff','#f778ba','#ff7b72'];
   const currentPrice=seriesData[seriesData.length-1].close;
@@ -693,12 +993,14 @@ function renderChart(seriesData) {
     layer.label.style.left=`${Math.max(4,Math.min(container.clientWidth-labelWidth-68,x+8))}px`;
     layer.label.style.top=`${y}px`;
   });
+  let syncIndicatorCalendar = () => {};
   const setFibVisibility=(layers,visible)=>{
     layers.forEach(layer=>{
       layer.series.setData(visible?layer.data:[]);
       layer.visible=visible;
       layer.label.style.display=visible?'block':'none';
     });
+    syncIndicatorCalendar();
     requestAnimationFrame(()=>positionFibLabels(layers));
   };
   let partial = {enabled:false,start:null,end:null,layers:[]};
@@ -707,6 +1009,7 @@ function renderChart(seriesData) {
   const partialLayers=[];
   const rebuildPartial=()=>{
     partialLayers.splice(0).forEach(layer=>{ try{layer.series.setData([]);}catch(e){} layer.label.remove(); });
+    syncIndicatorCalendar();
     partial.layers=[];
     if (partial.start && partial.end) {
       const low=Math.min(partial.start.price,partial.end.price), high=Math.max(partial.start.price,partial.end.price);
@@ -743,7 +1046,19 @@ function renderChart(seriesData) {
   const allFibLayers=[...partialLayers,...globalFibLayers];
   const refreshFibLabels=()=>requestAnimationFrame(()=>positionFibLabels(allFibLayers));
   chart.timeScale().subscribeVisibleLogicalRangeChange(refreshFibLabels);
-  new ResizeObserver(refreshFibLabels).observe(container);
+  const labelObserver = new ResizeObserver(refreshFibLabels);
+  labelObserver.observe(container);
+  const indicators = mountIndicators(chart, container, seriesData, metrics);
+  syncIndicatorCalendar = () => {
+    const first = [...globalFibLayers, ...partialLayers].filter(item => item.visible)
+      .reduce((earliest, item) => earliest && earliest[0].time < item.data[0].time ? earliest : item.data, null);
+    indicators.calendar(first ?? []);
+  };
+  disposeCurrent = () => {
+    priceObserver.disconnect();
+    labelObserver.disconnect();
+    indicators.dispose();
+  };
   refreshFibLabels();
 }
 
@@ -773,10 +1088,13 @@ function selectRange(rid) {
   const subEl = document.getElementById('sub-tabs');
   subEl.innerHTML = '';
 
-  const addSub = (key, label, isFirst) => {
+  const addSub = (key, label, isFirst, signal = '') => {
     const t = document.createElement('div');
     t.className   = 'sub-tab' + (isFirst ? ' active':'');
-    t.title = '';
+    if (signal) {
+      t.classList.add('latest-signal');
+      t.title = latestChartDay + ' シグナル成立 ' + signal;
+    }
     t.textContent = label;
     t.dataset.key = key;
     t.addEventListener('click', () => {
@@ -789,7 +1107,7 @@ function selectRange(rid) {
 
   addSub('aggregate', '📊 全体合計', true);
   Object.keys(d.machines).sort((a,b)=>+a-+b).forEach(m =>
-    addSub('m_'+m, m+'番', false)
+    addSub('m_'+m, m+'番', false, latestMachineSignal(d.machines[m], latestChartDay))
   );
 
   selectSeries(rid, 'aggregate');
