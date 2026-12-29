@@ -276,7 +276,7 @@ function mountIndicators(priceChart, pricePlot, data, indicators) {
       ['差分', '#26a69a', histogram, true], ['MACD', '#58a6ff', macd], ['シグナル', '#ffab70', signal],
     ]},
     {id: 'rci', guides: [-80, 0, 80], lines: [
-      ['RCI9', '#58a6ff', rci9], ['RCI26', '#ffab70', rci26],
+      ['RCI9', RCI9_COLOR, rci9], ['RCI26', RCI26_COLOR, rci26],
       ['RCI52', '#d2a8ff', calcRCI(data, 52)],
     ]},
   ].map(({id, guides, lines}) => {
@@ -554,11 +554,13 @@ function addCalendarDays(isoDate, days) {
   return date.toISOString().slice(0,10);
 }
 
+const RCI9_COLOR = '#58a6ff';
+const RCI26_COLOR = '#ffab70';
 const PATTERNS = [
-  {period: 9, threshold: -80, key: 'pattern-9-low', color: '#5eead4', shape: 'circle'},
-  {period: 9, threshold: 0, key: 'pattern-9-zero', color: '#fbbf24', shape: 'square'},
-  {period: 26, threshold: -80, key: 'pattern-26-low', color: '#93c5fd', shape: 'circle'},
-  {period: 26, threshold: 0, key: 'pattern-26-zero', color: '#f9a8d4', shape: 'square'},
+  {period: 9, threshold: -80, key: 'pattern-9-low', color: RCI9_COLOR, shape: 'circle'},
+  {period: 9, threshold: 0, key: 'pattern-9-zero', color: '#8bc1ff', shape: 'square'},
+  {period: 26, threshold: -80, key: 'pattern-26-low', color: RCI26_COLOR, shape: 'circle'},
+  {period: 26, threshold: 0, key: 'pattern-26-zero', color: '#ffc599', shape: 'square'},
 ];
 
 const thresholdLabel = threshold => threshold < 0 ? '−' + -threshold : String(threshold);
@@ -600,10 +602,11 @@ function patternMarkers(data, {macd, signal, rci9, rci26}) {
     });
     if (!hits.length) continue;
     const previousIsYesterday = addCalendarDays(previous, 1) === time;
-    markers.push({time, position: 'belowBar', shape: 'circle', size: 0,
-      color: hits.length > 1 ? '#f0f6fc' : hits[0].color,
-      text: hits.map(rule => patternSignalLabel(rule, rci[rule.period].get(previous),
-        rci[rule.period].get(time), previousIsYesterday)).join(' / ')});
+    for (const rule of hits) {
+      const line = rci[rule.period];
+      markers.push({time, position: 'belowBar', shape: 'circle', size: 0, color: rule.color,
+        text: patternSignalLabel(rule, line.get(previous), line.get(time), previousIsYesterday)});
+    }
 
     if (next?.time !== addCalendarDays(time, 1)) continue;
     const delta = next.close - next.open;
@@ -624,7 +627,7 @@ function latestMachineSignal(rows, latestDay) {
   const metrics = {
     ...calcMACD(rows), rci9: calcRCI(lastWindows, 9), rci26: calcRCI(lastWindows, 26),
   };
-  return patternMarkers(rows.slice(-2), metrics).markers[0]?.text ?? '';
+  return patternMarkers(rows.slice(-2), metrics).markers.map(marker => marker.text).join(' / ');
 }
 
 function horizontalLineData(startTime, endTime, value) {
